@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment &amp; Predictive Analytics — Barot Yaksh</title>
+<meta name="description" content="Lexicon sentiment scoring, CSV statistics, charts and linear-regression forecasting, all in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Sentiment Analytics home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V9"/><path d="M16 20v-9"/><path d="M21 20V5" opacity="0"/><path d="M4 10l5-4 4 3 6-5"/></svg>
+      </span>
+      <span>Sentiment<em>Analytics</em></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#sentiment">Sentiment</a>
+      <a href="#csv">CSV Analytics</a>
+      <a href="#predict">Predict</a>
+      <a href="#how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero wrap">
+    <div class="hero-copy reveal">
+      <p class="eyebrow">Data dashboard · Runs 100% in your browser</p>
+      <h1>Understand what people feel.<br>Predict what happens next.</h1>
+      <p class="lede">Score reviews with a transparent lexicon model, explore any CSV with instant statistics and charts, then fit a linear-regression forecast — no uploads to a server, no sign-up.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#sentiment">Analyse sentiment</a>
+        <a class="btn btn-ghost" href="#csv">Explore a CSV</a>
+      </div>
+      <ul class="hero-points">
+        <li>Negation-aware scoring</li>
+        <li>Auto-detected numeric columns</li>
+        <li>Regression with R² &amp; forecast</li>
+      </ul>
+    </div>
+    <div class="hero-card reveal" aria-hidden="true">
+      <div class="hero-card-head"><span>Live preview</span><span class="dot dot-green"></span></div>
+      <div class="mini-row"><span class="badge badge-pos">Positive</span><p>“Absolutely love the quality, delivery was fast and support was helpful.”</p><strong>+0.82</strong></div>
+      <div class="mini-row"><span class="badge badge-neg">Negative</span><p>“Not good at all — the app keeps crashing and it is very slow.”</p><strong>−0.64</strong></div>
+      <div class="mini-row"><span class="badge badge-neu">Neutral</span><p>“The package arrived on Tuesday in a brown box.”</p><strong>0.00</strong></div>
+      <svg class="hero-chart" viewBox="0 0 320 90" role="img" aria-label="Illustrative trend line">
+        <line x1="0" y1="75" x2="320" y2="75" stroke="#e2e8f0"/>
+        <polyline points="0,68 40,60 80,63 120,48 160,52 200,36 240,30 280,18 320,12" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="240,30 280,18 320,12" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="4 4" opacity=".55"/>
+        <circle cx="200" cy="36" r="3.5" fill="#0d9488"/><circle cx="280" cy="18" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+      </svg>
+      <p class="hero-card-foot">Illustrative preview — run the tools below on your own text or data.</p>
+    </div>
+  </section>
+
+  <!-- Sentiment -->
+  <section id="sentiment" class="section wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">01 · Sentiment analyzer</p>
+      <h2>Score text &amp; reviews</h2>
+      <p>Paste a single passage, or many reviews with <strong>one review per line</strong>. Each item is scored from −1 (very negative) to +1 (very positive). Negations like “not good” flip the word that follows.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <label class="field-label" for="sentInput">Your text / reviews</label>
+        <textarea id="sentInput" rows="9" placeholder="I absolutely love this product, it works great!&#10;The delivery was slow and the box was damaged.&#10;It is okay, nothing special but not bad either."></textarea>
+        <div class="row wrap-row">
+          <button class="btn btn-primary" id="analyzeBtn" type="button">Analyse</button>
+          <button class="btn btn-ghost" id="sampleReviewsBtn" type="button">Load sample reviews</button>
+          <button class="btn btn-ghost" id="clearSentBtn" type="button">Clear</button>
+        </div>
+        <p class="hint" id="sentHint">Tip: one review per line gives you per-review scores plus an aggregate breakdown.</p>
+        <div class="row wrap-row export-row">
+          <span class="field-label inline">Export results</span>
+          <button class="btn btn-small" id="exportSentJson" type="button" disabled>JSON</button>
+          <button class="btn btn-small" id="exportSentCsv" type="button" disabled>CSV</button>
+        </div>
+      </div>
+
+      <div class="card reveal" id="aggregateCard">
+        <h3>Aggregate</h3>
+        <div id="aggregateEmpty" class="empty">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>
+          <p>No results yet. Add some text and press <strong>Analyse</strong>, or load the sample reviews.</p>
+        </div>
+        <div id="aggregateBody" hidden>
+          <div class="agg-top">
+            <div class="donut-wrap">
+              <svg id="donut" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Sentiment share donut chart"></svg>
+              <div class="donut-center"><strong id="avgScore">0.00</strong><span>avg score</span></div>
+            </div>
+            <ul class="legend" id="legend"></ul>
+          </div>
+          <div id="aggBars" class="agg-bars"></div>
+          <p class="hint" id="aggSummary"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" id="resultsCard" hidden>
+      <div class="card-head">
+        <h3>Per-item results</h3>
+        <label class="filter-label">Show
+          <select id="sentFilter">
+            <option value="all">All</option>
+            <option value="positive">Positive</option>
+            <option value="neutral">Neutral</option>
+            <option value="negative">Negative</option>
+          </select>
+        </label>
+      </div>
+      <div id="sentResults" class="sent-results"></div>
+    </div>
+  </section>
+
+  <!-- CSV -->
+  <section id="csv" class="section wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">02 · CSV analytics</p>
+      <h2>Explore a dataset</h2>
+      <p>Upload a CSV file or load the built-in monthly-sales sample. Numeric columns are detected automatically and summarised. The file is parsed in your browser and never leaves your device.</p>
+    </div>
+
+    <div class="card reveal">
+      <div class="row wrap-row">
+        <label class="btn btn-primary file-btn" for="csvFile">Upload CSV</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+        <button class="btn btn-ghost" id="sampleSalesBtn" type="button">Load monthly-sales sample</button>
+        <span class="hint" id="csvStatus">No dataset loaded yet.</span>
+      </div>
+      <details class="paste-details">
+        <summary>Or paste CSV text</summary>
+        <textarea id="csvPaste" rows="5" placeholder="month,sales,orders&#10;Jan,12000,340&#10;Feb,13500,365"></textarea>
+        <button class="btn btn-small" id="parsePasteBtn" type="button">Parse pasted CSV</button>
+      </details>
+      <p class="error" id="csvError" role="alert" hidden></p>
+    </div>
+
+    <div id="csvBody" hidden>
+      <div class="stat-strip reveal" id="datasetStrip"></div>
+
+      <div class="card reveal">
+        <div class="card-head">
+          <h3>Column statistics</h3>
+          <div class="row">
+            <button class="btn btn-small" id="exportStatsJson" type="button">Export JSON</button>
+            <button class="btn btn-small" id="exportStatsCsv" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="statsTable">
+            <thead><tr><th>Column</th><th>Count</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th><th>Std dev</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-head">
+          <h3>Chart a column</h3>
+          <div class="row wrap-row">
+            <label class="filter-label">Column <select id="chartColumn"></select></label>
+            <label class="filter-label">Type
+              <select id="chartType"><option value="bar">Bar</option><option value="line">Line</option></select>
+            </label>
+          </div>
+        </div>
+        <div id="columnChart" class="chart-box"></div>
+      </div>
+
+      <!-- Predict -->
+      <div id="predict" class="card reveal">
+        <p class="eyebrow">03 · Predictive model</p>
+        <h3>Linear regression &amp; forecast</h3>
+        <p class="muted">Fit a straight line (ordinary least squares) to a target column. Predict it from row order (time trend) or from another numeric column, then forecast the next values.</p>
+        <div class="row wrap-row controls">
+          <label class="filter-label">Predict (Y) <select id="regY"></select></label>
+          <label class="filter-label">From (X) <select id="regX"></select></label>
+          <label class="filter-label">Forecast next
+            <input type="number" id="forecastN" value="3" min="1" max="24" step="1">
+          </label>
+          <button class="btn btn-primary" id="runRegBtn" type="button">Run regression</button>
+        </div>
+        <p class="error" id="regError" role="alert" hidden></p>
+        <div id="regBody" hidden>
+          <div class="stat-strip" id="regStrip"></div>
+          <div id="regChart" class="chart-box"></div>
+          <div class="table-scroll">
+            <table id="forecastTable">
+              <thead><tr><th>Step</th><th>X value</th><th>Forecast Y</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="row wrap-row export-row">
+            <span class="field-label inline">Export model</span>
+            <button class="btn btn-small" id="exportRegJson" type="button">JSON</button>
+            <button class="btn btn-small" id="exportRegCsv" type="button">Forecast CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-head"><h3>Data preview</h3><span class="hint" id="previewHint"></span></div>
+        <div class="table-scroll"><table id="previewTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How -->
+  <section id="how" class="section wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Method</p>
+      <h2>How it works</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card reveal"><h3>Lexicon scoring</h3><p class="muted">Each word is checked against positive and negative word lists with weights. Intensifiers (“very”, “extremely”) scale the next sentiment word, and negators (“not”, “never”, “no”) flip it. Scores are normalised to the −1…+1 range; above +0.08 is positive, below −0.08 is negative.</p></div>
+      <div class="card reveal"><h3>Descriptive statistics</h3><p class="muted">A column counts as numeric when most of its non-empty cells parse as numbers. Mean, median, min, max and population standard deviation are computed directly in JavaScript — no library, no server round-trip.</p></div>
+      <div class="card reveal"><h3>Linear regression</h3><p class="muted">Ordinary least squares fits <span class="mono">y = a + b·x</span>. R² tells you how much of the variance the line explains (1.0 is a perfect fit). Forecasts extend X by its typical step and apply the fitted line.</p></div>
+    </div>
+    <p class="hint reveal">Honest limits: lexicon scoring misses sarcasm and context, and a straight line is a simple model — treat forecasts as a baseline trend, not a guarantee.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p><strong>Sentiment &amp; Predictive Analytics</strong> — built by Barot Yaksh, Ahmedabad.</p>
+    <p><a href="https://github.com/25ai002-cmd" target="_blank" rel="noopener">github.com/25ai002-cmd</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

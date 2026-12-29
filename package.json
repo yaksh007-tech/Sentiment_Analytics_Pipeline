@@ -1,0 +1,1 @@
+{"author":"Barot Yaksh","description":"Sentiment & Predictive Analytics — lexicon sentiment scoring, CSV statistics, charts and linear regression forecasting in the browser.","engines":{"node":">=18"},"main":"server.js","name":"sentiment-analytics","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
