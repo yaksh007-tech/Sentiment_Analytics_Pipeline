@@ -18,6 +18,7 @@ const MIME = {
   '.gif': 'image/gif',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.yaml': 'text/yaml; charset=utf-8',
   '.yml': 'text/yaml; charset=utf-8'
 };
@@ -40,6 +41,8 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({ ok: true }));
   }
   if (pathname === '/') pathname = '/index.html';
+  if (pathname === '/privacy') pathname = '/privacy.html';
+  if (pathname === '/terms') pathname = '/terms.html';
 
   const filePath = path.normalize(path.join(ROOT, pathname));
   if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {
