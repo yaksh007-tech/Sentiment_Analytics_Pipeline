@@ -144,3 +144,7 @@ tbody td:first-child{font-family:"Inter",sans-serif;font-weight:600}
   html{scroll-behavior:auto}
   *{transition:none !important}
 }
+
+/* Footer policy links: muted, matching footer text. */
+.footer .footer-links a{color:var(--muted);text-decoration:none}
+.footer .footer-links a:hover{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
